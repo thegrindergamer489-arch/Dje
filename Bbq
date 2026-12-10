@@ -1,0 +1,463 @@
+print("BigFroot UI v1.3.5 start")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local lp = Players.LocalPlayer
+local pg = lp:WaitForChild("PlayerGui")
+if pg:FindFirstChild("BigFrootUI") then pg.BigFrootUI:Destroy() end
+
+local UI = {
+	Watermark = true, ShowMenuBtn = true, UiScale = 100, MacroName = "",
+	PlayBy = "Money", RecordMacro = false, PlayMacro = false, EquipMacroUnits = false,
+	UseStoryMacros = false, UseInfiniteMacros = false, SelectedMap = "None",
+	UseSummerHunt = false, PathPosition = 50, PathAfterLeaves = 0, AfterLeaves = 2,
+	PathThen = 26, Spacing = 1, CoverAllLanes = false, PlaceNearBuffers = false,
+	WeatherAware = false, ShowPlacementGrid = false, FarmUnitsFirst = true,
+	AutoUpgrade = true, UpgradeWhileSaving = false, GriffinForm = "Off",
+	WalkLikeAPlayer = false, SelectedSlot = 1, PlacePriority = "off",
+	UpgradePriority = "off", MaxPlace = 10, MaxUpgrade = 15, PlaceFromWave = "start",
+	UpgradeFromWave = "start", PathPosMode = "main", PlaceOnHill = false,
+	AutoAbility = "off", CastWhen = "Whenever",
+	AutoJoin = false, JoinMode = "Legend Stage", JoinWorld = "Planet Greenie",
+	JoinAct = "1", JoinDiff = "Normal", Matchmaking = false,
+	AutoJoinChallenge = false, AutoJoinDaily = false, OnlyZeroDrops = false,
+	AutoInvite = false, InviteList = "", AutoInviteParty = false, HowToJoin = "Party",
+	AutoJoinPlayer = false, Whitelist = "", WaitBeforeLeave = 90,
+	LeaveWhenGone = false, LeaveWhenOthers = false, OnlyWithThem = false,
+	AutoInfinityCastle = false, FloorMode = "Next Floor", FixedFloor = 1,
+	CastleDiff = "Normal", AutoPortal = false, AutoStartPortal = false,
+	AutoNextPortal = false, MostUsesLeft = false, AutoPickCards = false,
+	AutoJoinEvent = false, AutoRaid = false, RaidMode = "Highest Unlocked",
+	AutoContracts = false, AutoDungeon = false, OpenChests = false, AutoBuff = false,
+	StepAfterLock = false, TakeShrines = false, BuyShopItems = false,
+	LookAhead = false, AvoidCurses = false, RawChestPrio = 10, ChestPrio = 8,
+	TeamByWeakness = false, AutoEquipTeam = false, RaidsTeam = "Keep Current",
+	PortalsTeam = "Keep Current", DungeonTeam = "Keep Current",
+	AutoSwordsmith = false, SwordStage = "Best Available", BloodMoonWipe = "Day",
+	SkipAfterLosses = false, AutoMistyTower = false, RestAfterLosses = "never",
+	AutoPlaceDefenses = false, PlaceAt = "A1", AutoBuyVillageShop = false,
+	AutoEquipBest = false, AutoRepair = false, RepairBelow = 50,
+	AutoScrapWhenFull = false, AutoForgeSell = false, AutoUpgradeForge = false,
+	AutoSkipWave = false, AutoReplay = false, AutoNext = false, AutoLeave = false,
+	AutoClaimQuests = false, AutoClaimBattlepass = false, AutoSellUnits = false,
+	HideEffects = false, LowGraphics = false, AutoSave = false,
+	ConfigName = "default", AutoLoadConfig = false, WebhookEnabled = false, WebhookUrl = ""
+}
+
+local Pal = {
+	Bg = Color3.fromRGB(16, 15, 14), Side = Color3.fromRGB(22, 20, 18),
+	Card = Color3.fromRGB(29, 27, 24), Row = Color3.fromRGB(39, 36, 32),
+	Stroke = Color3.fromRGB(58, 52, 46), Accent = Color3.fromRGB(235, 110, 45),
+	OnBg = Color3.fromRGB(82, 43, 21), Text = Color3.fromRGB(245, 243, 240),
+	Sub = Color3.fromRGB(165, 158, 148)
+}
+
+local function Corner(o, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r or 7)
+	c.Parent = o
+end
+
+local function Stroke(o, col, th)
+	local s = Instance.new("UIStroke")
+	s.Color = col or Pal.Stroke
+	s.Thickness = th or 1
+	s.Parent = o
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BigFrootUI"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.Parent = pg
+
+local menuBtn = Instance.new("TextButton")
+menuBtn.Size = UDim2.fromOffset(46, 46)
+menuBtn.Position = UDim2.new(0, 10, 0.42, 0)
+menuBtn.BackgroundColor3 = Pal.Side
+menuBtn.TextColor3 = Pal.Text
+menuBtn.Font = Enum.Font.GothamBold
+menuBtn.TextSize = 10
+menuBtn.Text = "MENU"
+menuBtn.ZIndex = 900
+menuBtn.Parent = gui
+Corner(menuBtn, 23)
+Stroke(menuBtn, Pal.Accent, 1.5)
+
+local wm = Instance.new("Frame")
+wm.Size = UDim2.fromOffset(210, 22)
+wm.Position = UDim2.new(0.5, -105, 0, 6)
+wm.BackgroundColor3 = Pal.Side
+wm.ZIndex = 800
+wm.Parent = gui
+Corner(wm, 11)
+Stroke(wm)
+
+local wmLbl = Instance.new("TextLabel")
+wmLbl.Size = UDim2.new(1, -12, 1, 0)
+wmLbl.Position = UDim2.fromOffset(8, 0)
+wmLbl.BackgroundTransparency = 1
+wmLbl.TextColor3 = Pal.Text
+wmLbl.Font = Enum.Font.GothamMedium
+wmLbl.TextSize = 9.5
+wmLbl.TextXAlignment = Enum.TextXAlignment.Left
+wmLbl.Text = "BigFroot - Status: running"
+wmLbl.ZIndex = 805
+wmLbl.Parent = wm
+
+local win = Instance.new("Frame")
+win.Size = UDim2.new(0.86, 0, 0.84, 0)
+win.Position = UDim2.new(0.5, 0, 0.52, 0)
+win.AnchorPoint = Vector2.new(0.5, 0.5)
+win.BackgroundColor3 = Pal.Bg
+win.ClipsDescendants = true
+win.Parent = gui
+Corner(win, 10)
+Stroke(win, Pal.Stroke, 1.2)
+Instance.new("UISizeConstraint", win).MinSize = Vector2.new(350, 240)
+win.UISizeConstraint.MaxSize = Vector2.new(820, 470)
+
+menuBtn.MouseButton1Click:Connect(function() win.Visible = not win.Visible end)
+
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1, 0, 0, 34)
+top.BackgroundColor3 = Pal.Side
+top.BorderSizePixel = 0
+top.Parent = win
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0, 72, 1, 0)
+title.Position = UDim2.fromOffset(12, 0)
+title.BackgroundTransparency = 1
+title.TextColor3 = Pal.Text
+title.Font = Enum.Font.GothamBold
+title.TextSize = 13
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Text = "BigFroot"
+title.Parent = top
+
+local ver = Instance.new("TextLabel")
+ver.Size = UDim2.fromOffset(42, 18)
+ver.Position = UDim2.fromOffset(76, 8)
+ver.BackgroundColor3 = Pal.Row
+ver.TextColor3 = Pal.Sub
+ver.Font = Enum.Font.GothamMedium
+ver.TextSize = 9
+ver.Text = "v1.3.5"
+ver.Parent = top
+Corner(ver, 5)
+
+local activeLbl = Instance.new("TextLabel")
+activeLbl.Size = UDim2.new(0.55, 0, 1, 0)
+activeLbl.Position = UDim2.fromOffset(188, 0)
+activeLbl.BackgroundTransparency = 1
+activeLbl.TextColor3 = Pal.Text
+activeLbl.Font = Enum.Font.GothamBold
+activeLbl.TextSize = 11.5
+activeLbl.TextXAlignment = Enum.TextXAlignment.Left
+activeLbl.Text = "Home"
+activeLbl.Parent = top
+
+do
+	local drag, ds, ws
+	top.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			drag, ds, ws = true, i.Position, win.Position
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(i)
+		if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			local d = i.Position - ds
+			win.Position = UDim2.new(ws.X.Scale, ws.X.Offset + d.X, ws.Y.Scale, ws.Y.Offset + d.Y)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end
+	end)
+end
+
+local sidebar = Instance.new("ScrollingFrame")
+sidebar.Size = UDim2.new(0, 132, 1, -70)
+sidebar.Position = UDim2.fromOffset(0, 34)
+sidebar.BackgroundColor3 = Pal.Side
+sidebar.BorderSizePixel = 0
+sidebar.ScrollBarThickness = 3
+sidebar.ScrollingDirection = Enum.ScrollingDirection.Y
+sidebar.Active = true
+sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
+sidebar.Parent = win
+
+local sideLayout = Instance.new("UIListLayout", sidebar)
+sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+sideLayout.Padding = UDim.new(0, 2)
+sideLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	sidebar.CanvasSize = UDim2.new(0, 0, 0, sideLayout.AbsoluteContentSize.Y + 14)
+end)
+local sp = Instance.new("UIPadding", sidebar)
+sp.PaddingTop, sp.PaddingLeft, sp.PaddingRight = UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6)
+
+local footer = Instance.new("Frame")
+footer.Size = UDim2.new(0, 132, 0, 36)
+footer.Position = UDim2.new(0, 0, 1, -36)
+footer.BackgroundColor3 = Pal.Side
+footer.BorderSizePixel = 0
+footer.Parent = win
+Stroke(footer)
+
+local footLbl = Instance.new("TextLabel")
+footLbl.Size = UDim2.new(1, -10, 1, 0)
+footLbl.Position = UDim2.fromOffset(6, 0)
+footLbl.BackgroundTransparency = 1
+footLbl.TextColor3 = Color3.fromRGB(90, 210, 130)
+footLbl.Font = Enum.Font.GothamMedium
+footLbl.TextSize = 9
+footLbl.TextXAlignment = Enum.TextXAlignment.Left
+footLbl.Text = lp.Name .. " - UI Preview"
+footLbl.Parent = footer
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -132, 1, -34)
+content.Position = UDim2.fromOffset(132, 34)
+content.BackgroundTransparency = 1
+content.Parent = win
+
+local allPages, allSideItems = {}, {}
+
+local function MakeGrid()
+	local s = Instance.new("ScrollingFrame")
+	s.Size = UDim2.new(1, -12, 1, -8)
+	s.Position = UDim2.fromOffset(6, 4)
+	s.BackgroundTransparency = 1
+	s.ScrollBarThickness = 3
+	s.ScrollingDirection = Enum.ScrollingDirection.Y
+	s.Active = true
+	s.CanvasSize = UDim2.new(0, 0, 0, 0)
+	s.Visible = false
+	s.Parent = content
+	local g = Instance.new("UIGridLayout", s)
+	g.CellSize = UDim2.new(0.49, 0, 0, 195)
+	g.CellPadding = UDim2.fromOffset(8, 8)
+	g:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		s.CanvasSize = UDim2.new(0, 0, 0, g.AbsoluteContentSize.Y + 18)
+	end)
+	table.insert(allPages, s)
+	return s
+end
+
+local function CardBuilder(targetScroll)
+	return function(_, title)
+		local card = Instance.new("Frame")
+		card.BackgroundColor3 = Pal.Card
+		card.Parent = targetScroll
+		Corner(card, 8); Stroke(card)
+
+		local hdr = Instance.new("TextLabel")
+		hdr.Size = UDim2.new(1, -10, 0, 20)
+		hdr.Position = UDim2.fromOffset(6, 2)
+		hdr.BackgroundTransparency = 1
+		hdr.TextColor3 = Pal.Text
+		hdr.Font = Enum.Font.GothamBold
+		hdr.TextSize = 10.5
+		hdr.TextXAlignment = Enum.TextXAlignment.Left
+		hdr.Text = title
+		hdr.Parent = card
+
+		local list = Instance.new("ScrollingFrame")
+		list.Size = UDim2.new(1, -10, 1, -24)
+		list.Position = UDim2.fromOffset(5, 22)
+		list.BackgroundTransparency = 1
+		list.ScrollBarThickness = 2
+		list.ScrollingDirection = Enum.ScrollingDirection.Y
+		list.Active = true
+		list.CanvasSize = UDim2.new(0, 0, 0, 0)
+		list.Parent = card
+
+		local ll = Instance.new("UIListLayout", list)
+		ll.SortOrder = Enum.SortOrder.LayoutOrder
+		ll.Padding = UDim.new(0, 4)
+		ll:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			list.CanvasSize = UDim2.new(0, 0, 0, ll.AbsoluteContentSize.Y + 8)
+		end)
+
+		local function Btn(h, bg, bold, align)
+			local b = Instance.new("TextButton")
+			b.Size = UDim2.new(1, 0, 0, h or 21)
+			b.BackgroundColor3 = bg or Pal.Row
+			b.TextColor3 = Pal.Text
+			b.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+			b.TextSize = 9.5
+			b.TextXAlignment = align or Enum.TextXAlignment.Left
+			b.Parent = list
+			Corner(b, 5)
+			return b
+		end
+
+		return {
+			Label = function(__, t)
+				local l = Instance.new("TextLabel")
+				l.Size = UDim2.new(1, 0, 0, 16); l.BackgroundTransparency = 1
+				l.TextColor3 = Pal.Sub; l.Font = Enum.Font.Gotham; l.TextSize = 9
+				l.TextXAlignment = Enum.TextXAlignment.Left; l.Text = "  " .. t; l.Parent = list
+			end,
+			Toggle = function(__, t, k, fn)
+				local b = Btn(21, Pal.Row, false)
+				local function draw()
+					local on = UI[k] == true
+					b.Text = "  " .. t .. " [" .. (on and "ON" or "OFF") .. "]"
+					b.BackgroundColor3 = on and Pal.OnBg or Pal.Row
+				end
+				draw()
+				b.MouseButton1Click:Connect(function() UI[k] = not (UI[k] == true); draw(); if fn then fn(UI[k]) end end)
+			end,
+			Button = function(__, t)
+				local b = Btn(21, Pal.Row, true, Enum.TextXAlignment.Center); b.Text = t; Stroke(b)
+			end,
+			Input = function(__, ph, k)
+				local box = Instance.new("TextBox")
+				box.Size = UDim2.new(1, 0, 0, 21); box.BackgroundColor3 = Pal.Row; box.TextColor3 = Pal.Text
+				box.PlaceholderText = ph; box.PlaceholderColor3 = Pal.Sub; box.Font = Enum.Font.Gotham
+				box.TextSize = 9.5; box.Text = tostring(UI[k] or ""); box.ClearTextOnFocus = false; box.Parent = list
+				Corner(box, 5); Stroke(box)
+				box.FocusLost:Connect(function() UI[k] = box.Text end)
+			end,
+			Dropdown = function(__, lbl, k, opts)
+				local b = Btn(21, Pal.Row, false)
+				local idx = 1
+				for i, v in ipairs(opts) do if v == UI[k] then idx = i; break end end
+				UI[k] = opts[idx]
+				local function draw() b.Text = "  " .. lbl .. ": " .. tostring(UI[k]) end
+				draw()
+				b.MouseButton1Click:Connect(function() idx = (idx % #opts) + 1; UI[k] = opts[idx]; draw() end)
+			end,
+			Slider = function(__, lbl, k, step, suf)
+				if type(UI[k]) ~= "number" then UI[k] = tonumber(UI[k]) or 0 end
+				local b = Btn(21, Pal.Row, false)
+				local function draw() b.Text = "  " .. lbl .. ": " .. tostring(UI[k]) .. (suf or "") .. " [+]" end
+				draw()
+				b.MouseButton1Click:Connect(function() UI[k] = (tonumber(UI[k]) or 0) + (tonumber(step) or 1); draw() end)
+			end
+		}
+	end
+end
+
+local function SelectPage(p, nav, hdr)
+	for _, x in ipairs(allPages) do x.Visible = false end
+	for _, b in ipairs(allSideItems) do b.BackgroundTransparency = 1; b.TextColor3 = Pal.Sub end
+	p.Visible = true; nav.BackgroundTransparency = 0; nav.TextColor3 = Pal.Text; activeLbl.Text = hdr
+end
+
+local function AddTab(name, order)
+	local nav = Instance.new("TextButton")
+	nav.LayoutOrder = order; nav.Size = UDim2.new(1, 0, 0, 25)
+	nav.BackgroundColor3 = Pal.Card; nav.BackgroundTransparency = 1; nav.TextColor3 = Pal.Sub
+	nav.Font = Enum.Font.GothamMedium; nav.TextSize = 10.5; nav.TextXAlignment = Enum.TextXAlignment.Left
+	nav.Text = "  " .. name; nav.Parent = sidebar; Corner(nav, 6)
+	local g = MakeGrid()
+	table.insert(allSideItems, nav)
+	nav.MouseButton1Click:Connect(function() SelectPage(g, nav, name) end)
+	return { Card = CardBuilder(g), Grid = g, Nav = nav }
+end
+
+local function AddExpand(parentName, subNames, order)
+	local pBtn = Instance.new("TextButton")
+	pBtn.LayoutOrder = order; pBtn.Size = UDim2.new(1, 0, 0, 25)
+	pBtn.BackgroundColor3 = Pal.Card; pBtn.BackgroundTransparency = 1; pBtn.TextColor3 = Pal.Sub
+	pBtn.Font = Enum.Font.GothamMedium; pBtn.TextSize = 10.5; pBtn.TextXAlignment = Enum.TextXAlignment.Left
+	pBtn.Text = "> " .. parentName; pBtn.Parent = sidebar; Corner(pBtn, 6)
+
+	local holder = Instance.new("Frame")
+	holder.LayoutOrder = order + 1; holder.Size = UDim2.new(1, 0, 0, #subNames * 24)
+	holder.BackgroundTransparency = 1; holder.Visible = false; holder.Parent = sidebar
+	local sl = Instance.new("UIListLayout", holder)
+	sl.SortOrder = Enum.SortOrder.LayoutOrder; sl.Padding = UDim.new(0, 2)
+
+	local subs, open = {}, false
+	local function setOpen(v)
+		open = v; holder.Visible = open; pBtn.Text = (open and "v " or "> ") .. parentName
+	end
+
+	for i, sName in ipairs(subNames) do
+		local sb = Instance.new("TextButton")
+		sb.LayoutOrder = i; sb.Size = UDim2.new(1, -8, 0, 22); sb.Position = UDim2.fromOffset(8, 0)
+		sb.BackgroundColor3 = Pal.Row; sb.BackgroundTransparency = 1; sb.TextColor3 = Pal.Sub
+		sb.Font = Enum.Font.Gotham; sb.TextSize = 9.5; sb.TextXAlignment = Enum.TextXAlignment.Left
+		sb.Text = "    " .. sName; sb.Parent = holder; Corner(sb, 5)
+		local sg = MakeGrid()
+		table.insert(allSideItems, sb)
+		sb.MouseButton1Click:Connect(function() SelectPage(sg, sb, parentName .. " / " .. sName) end)
+		subs[i] = { Card = CardBuilder(sg), Grid = sg, Nav = sb }
+	end
+
+	pBtn.MouseButton1Click:Connect(function()
+		setOpen(not open)
+		if open and subs[1] then SelectPage(subs[1].Grid, subs[1].Nav, parentName .. " / " .. subNames[1]) end
+	end)
+	return { Sub = subs }
+end
+
+local tHome = AddTab("Home", 10)
+local hQ = tHome.Card(nil, "Quick actions")
+hQ:Button("Copy Discord"); hQ:Button("Rejoin"); hQ:Button("Server hop")
+hQ:Toggle("Toggle watermark", "Watermark", function(v) wm.Visible = v end)
+local hS = tHome.Card(nil, "Status & Claims")
+hS:Label("Runs: 0 | Wins: 0"); hS:Toggle("Auto Claim Quests", "AutoClaimQuests")
+hS:Toggle("Auto Claim Battlepass", "AutoClaimBattlepass")
+
+local tMacro = AddExpand("Macro", { "Record / Play", "Macro Maps" }, 20)
+local m1 = tMacro.Sub[1].Card(nil, "Macro")
+m1:Input("new macro name", "MacroName"); m1:Button("Create"); m1:Button("Delete")
+m1:Toggle("Record Macro", "RecordMacro"); m1:Toggle("Play Macro", "PlayMacro")
+m1:Toggle("Equip Macro Units", "EquipMacroUnits"); m1:Dropdown("Play By", "PlayBy", { "Money", "Wave" })
+local m2 = tMacro.Sub[2].Card(nil, "Macro Maps")
+m2:Toggle("Use Story Macros", "UseStoryMacros"); m2:Toggle("Use Infinite Macros", "UseInfiniteMacros")
+m2:Dropdown("Map", "SelectedMap", { "None", "Planet Greenie", "Sand Village", "Snowy Town" })
+
+local tAuto = AddExpand("Auto Play", { "All Modes", "Event" }, 30)
+local a1 = tAuto.Sub[1].Card(nil, "Auto Play")
+a1:Label("Status: waiting for yen"); a1:Slider("Path Position", "PathPosition", 5, "%")
+a1:Slider("Path After Leaves", "PathAfterLeaves", 5, ""); a1:Slider("Spacing", "Spacing", 1, " studs")
+a1:Toggle("Cover All Lanes", "CoverAllLanes"); a1:Toggle("Place Near Buffers", "PlaceNearBuffers")
+a1:Toggle("Weather-Aware", "WeatherAware"); a1:Toggle("Show Placement Grid", "ShowPlacementGrid")
+local a1b = tAuto.Sub[1].Card(nil, "Behaviour")
+a1b:Toggle("Farm Units First", "FarmUnitsFirst"); a1b:Toggle("Auto Upgrade", "AutoUpgrade")
+a1b:Toggle("Upgrade While Saving", "UpgradeWhileSaving")
+a1b:Dropdown("Griffin Form", "GriffinForm", { "Off", "Buff (Resurrection)", "Damage (Darkness)" })
+a1b:Toggle("Walk Like a Player", "WalkLikeAPlayer")
+
+local a2 = tAuto.Sub[2].Card(nil, "Event Auto Play")
+a2:Toggle("Use This Page in Summer Hunt", "UseSummerHunt"); a2:Label("Status: Active in Summer Hunt")
+a2:Slider("Path Position", "PathPosition", 5, "%"); a2:Slider("After Leaves", "AfterLeaves", 1, "")
+a2:Slider("Path Then", "PathThen", 2, "%"); a2:Slider("Spacing", "Spacing", 1, " studs")
+local a2b = tAuto.Sub[2].Card(nil, "Unit & Ability")
+a2b:Dropdown("Slot", "SelectedSlot", { "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Slot 6" })
+a2b:Dropdown("Place Priority", "PlacePriority", { "off", "1", "2", "3" })
+a2b:Dropdown("Upgrade Priority", "UpgradePriority", { "off", "1", "2", "3" })
+a2b:Slider("Max Place", "MaxPlace", 1, ""); a2b:Slider("Max Upgrade", "MaxUpgrade", 1, "")
+a2b:Dropdown("Auto Ability", "AutoAbility", { "off", "on" })
+a2b:Dropdown("Cast When", "CastWhen", { "Whenever", "Boss", "Wave" })
+
+local tJoin = AddExpand("Join", { "Story / Challenges", "Party", "Castle / Events", "Dungeon", "Teams", "Swordsmith" }, 40)
+local j1 = tJoin.Sub[1].Card(nil, "Story / Challenges")
+j1:Toggle("Auto Join", "AutoJoin"); j1:Dropdown("Mode", "JoinMode", { "Legend Stage", "Story", "Infinite", "Dungeon Throne" })
+j1:Dropdown("World", "JoinWorld", { "Planet Greenie", "Walled City", "Snowy Town", "Sand Village" })
+j1:Dropdown("Act / Stage", "JoinAct", { "1", "2", "3", "4", "5", "6" })
+j1:Dropdown("Difficulty", "JoinDiff", { "Normal", "Hard" }); j1:Toggle("Matchmaking", "Matchmaking")
+j1:Toggle("Auto Join Challenge", "AutoJoinChallenge"); j1:Toggle("Auto Join Daily Challenge", "AutoJoinDaily")
+j1:Toggle("Only if 0 Drops", "OnlyZeroDrops")
+
+local j2 = tJoin.Sub[2].Card(nil, "Party & User Stuffs")
+j2:Toggle("Auto Invite", "AutoInvite"); j2:Input("Invite Players", "InviteList")
+j2:Toggle("Auto Invite To Party", "AutoInviteParty"); j2:Button("Refresh Players")
+j2:Dropdown("How To Join", "HowToJoin", { "Party", "Lobby" }); j2:Toggle("Auto Join/Player", "AutoJoinPlayer")
+j2:Input("Whitelist Usernames", "Whitelist"); j2:Slider("Wait Before Leaving", "WaitBeforeLeave", 10, " s")
+j2:Toggle("Leave When They Are Gone", "LeaveWhenGone"); j2:Toggle("Only Auto Join With Them", "OnlyWithThem")
+
+local j3 = tJoin.Sub[3].Card(nil, "Castle / Events")
+j3:Toggle("Auto Infinity Castle", "AutoInfinityCastle"); j3:Dropdown("Floor", "FloorMode", { "Next Floor", "Fixed Floor" })
+j3:Slider("Fixed Floor", "FixedFloor", 1, ""); j3:Dropdown("Difficulty", "CastleDiff", { "Normal", "Hard" })
+j3:Toggle("Auto Portal", "AutoPortal"); j3:Toggle("Auto Start Portal", "AutoStartPortal")
+j3:Toggle("Auto Next Portal", "AutoNextPortal"); j3:Toggle("Most Uses Left First", "MostUsesLeft")
+j3:Toggle("Auto Pick Cards", "AutoPickCards"); j3:Toggle("Auto Join Event Challenge", "AutoJoinEvent")
+j3:Toggle("Auto Raid", "AutoRaid"); j3:Toggle("Auto Contracts", "AutoContracts")
+
+local j4 = tJoi
